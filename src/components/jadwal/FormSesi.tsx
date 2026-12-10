@@ -9,22 +9,13 @@ import { periksaIsianSesi, type GalatSesi, type IsianSesi, type Sesi } from "@/l
 // Satu form untuk dua keperluan:
 // - tanpa `sesi`: tambah sesi baru (pilih tanggal dan putra/putri, materi boleh menyusul)
 // - dengan `sesi`: isi/ubah materi dan pemateri sesi yang sudah terjadwal
-export function FormSesi({
-  sesi,
-  hariIni,
-  daftarPemateri,
-  selesai,
-}: {
-  sesi?: Sesi;
-  hariIni: string;
-  daftarPemateri: string[];
-  selesai: () => void;
-}) {
+export function FormSesi({ sesi, hariIni, daftarPemateri, selesai }: { sesi?: Sesi; hariIni: string; daftarPemateri: string[]; selesai: () => void }) {
   const baru = sesi === undefined;
   const [galat, setGalat] = useState<GalatSesi>({});
   const [pesanUmum, setPesanUmum] = useState<string>();
   const [proses, setProses] = useState(false);
   const kolomPemateri = useRef<HTMLElement & { value: string }>(null);
+  const kolomTanggal = useRef<HTMLElement & { showPicker?: () => void }>(null);
 
   function saatMengisi(e: FormEvent<HTMLFormElement>) {
     const nama = (e.target as HTMLElement & { name?: string }).name as keyof IsianSesi | undefined;
@@ -35,6 +26,16 @@ export function FormSesi({
   function pilihPemateri(nama: string) {
     if (kolomPemateri.current) kolomPemateri.current.value = nama;
     setGalat((g) => ({ ...g, pemateri: undefined }));
+  }
+
+  // Material Web menyembunyikan ikon kalender bawaan, jadi kolom tanggal dibuka
+  // lewat showPicker() setiap kali diklik agar kalender langsung muncul.
+  function bukaKalender() {
+    try {
+      kolomTanggal.current?.showPicker?.();
+    } catch {
+      // Abaikan: sebagian browser lama tidak mendukung showPicker().
+    }
   }
 
   async function saatSimpan(e: FormEvent<HTMLFormElement>) {
@@ -75,15 +76,7 @@ export function FormSesi({
     <form noValidate onSubmit={saatSimpan} onInput={saatMengisi} className="flex flex-col gap-5">
       {baru && (
         <>
-          <md-outlined-text-field
-            name="tanggal"
-            label="Tanggal"
-            type="date"
-            min={hariIni}
-            error={Boolean(galat.tanggal)}
-            error-text={galat.tanggal}
-            className="w-full"
-          />
+          <md-outlined-text-field ref={kolomTanggal} name="tanggal" label="Tanggal" type="date" min={hariIni} onClick={bukaKalender} error={Boolean(galat.tanggal)} error-text={galat.tanggal} className="w-full" />
           <PilihanSegmen
             label="Kelompok"
             name="jenisKelamin"
@@ -109,15 +102,7 @@ export function FormSesi({
         ]}
       />
 
-      <md-outlined-text-field
-        name="materi"
-        label={baru ? "Judul materi (boleh diisi nanti)" : "Judul materi"}
-        value={sesi?.materi ?? ""}
-        maxlength={150}
-        error={Boolean(galat.materi)}
-        error-text={galat.materi}
-        className="w-full"
-      />
+      <md-outlined-text-field name="materi" label={baru ? "Judul materi (boleh diisi nanti)" : "Judul materi"} value={sesi?.materi ?? ""} maxlength={150} error={Boolean(galat.materi)} error-text={galat.materi} className="w-full" />
 
       <div className="flex flex-col gap-2">
         <md-outlined-text-field
@@ -134,12 +119,7 @@ export function FormSesi({
           <div className="flex flex-wrap items-center gap-1.5 px-1">
             <span className="text-xs text-on-surface-variant">Pilih cepat:</span>
             {daftarPemateri.map((nama) => (
-              <button
-                key={nama}
-                type="button"
-                onClick={() => pilihPemateri(nama)}
-                className="h-7 rounded-lg border border-outline-variant px-2.5 text-xs font-semibold text-on-surface-variant transition-colors hover:bg-surface-highest"
-              >
+              <button key={nama} type="button" onClick={() => pilihPemateri(nama)} className="h-7 rounded-lg border border-outline-variant px-2.5 text-xs font-semibold text-on-surface-variant transition-colors hover:bg-surface-highest">
                 {nama}
               </button>
             ))}
@@ -147,15 +127,7 @@ export function FormSesi({
         )}
       </div>
 
-      <md-outlined-text-field
-        name="jamMulai"
-        label="Jam mulai"
-        type="time"
-        value={sesi?.jamMulai ?? "19:30"}
-        error={Boolean(galat.jamMulai)}
-        error-text={galat.jamMulai}
-        className="w-full sm:max-w-48"
-      />
+      <md-outlined-text-field name="jamMulai" label="Jam mulai" type="time" value={sesi?.jamMulai ?? "19:30"} error={Boolean(galat.jamMulai)} error-text={galat.jamMulai} className="w-full sm:max-w-48" />
 
       {pesanUmum && (
         <p role="alert" className="rounded-2xl bg-error-container px-4 py-3 text-sm text-on-error-container">
