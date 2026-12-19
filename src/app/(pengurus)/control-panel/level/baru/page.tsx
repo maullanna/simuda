@@ -13,8 +13,8 @@ export default async function TambahLevelPage() {
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
-        <Link href="/level-pengguna" className="flex w-fit items-center gap-1 text-sm font-semibold text-on-surface-variant hover:text-on-surface">
-          <ArrowLeft size={16} /> Level pengguna
+        <Link href="/control-panel/level" className="flex w-fit items-center gap-1 text-sm font-semibold text-on-surface-variant hover:text-on-surface">
+          <ArrowLeft size={16} /> User Level
         </Link>
         <h1 className="text-2xl font-extrabold lg:text-3xl">Tambah level</h1>
       </header>

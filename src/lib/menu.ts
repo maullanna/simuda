@@ -1,18 +1,4 @@
-import {
-  CalendarDays,
-  ChartColumn,
-  Inbox,
-  LayoutDashboard,
-  MessagesSquare,
-  Network,
-  Baby,
-  UsersRound,
-  ShieldCheck,
-  ScanLine,
-  Users,
-  Wallet,
-  type LucideIcon,
-} from "lucide-react";
+import { CalendarDays, ChartColumn, DatabaseBackup, Inbox, KeyRound, LayoutDashboard, MessagesSquare, Network, Baby, UsersRound, ShieldCheck, ScanLine, UserCog, Users, Wallet, type LucideIcon } from "lucide-react";
 import type { Fitur } from "@/lib/hak-akses";
 
 // Daftar menu pengurus. Dipakai sidebar (untuk tautan) dan navbar (untuk judul halaman).
@@ -46,7 +32,16 @@ export const kelompokMenu: { judul: string; item: ItemMenu[] }[] = [
       { label: "Musyawarah", href: "/musyawarah", ikon: MessagesSquare, fitur: "musyawarah" },
       { label: "Masukan", href: "/masukan", ikon: Inbox, fitur: "masukan" },
       { label: "Kepengurusan", href: "/kepengurusan", ikon: Network, fitur: "pengurus" },
-      { label: "Level pengguna", href: "/level-pengguna", ikon: ShieldCheck, fitur: "levelPengguna" },
+    ],
+  },
+  {
+    // KONSEP 5.11b: area kendali sistem. Default hanya Administrator; level lain bisa diberi manual.
+    judul: "Control panel",
+    item: [
+      { label: "User Management", href: "/control-panel/pengguna", ikon: UserCog, fitur: "akunLogin", segera: true },
+      { label: "User Level", href: "/control-panel/level", ikon: ShieldCheck, fitur: "levelPengguna" },
+      { label: "Management Permission", href: "/control-panel/hak-akses", ikon: KeyRound, fitur: "hakAkses", segera: true },
+      { label: "Backup", href: "/control-panel/backup", ikon: DatabaseBackup, fitur: "backup", segera: true },
     ],
   },
 ];

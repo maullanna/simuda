@@ -18,7 +18,7 @@ const skemaLevel = z.object({
 });
 
 function segarkan() {
-  revalidatePath("/level-pengguna");
+  revalidatePath("/control-panel/level");
   revalidatePath("/kepengurusan");
 }
 

@@ -103,10 +103,10 @@ export default async function KepengurusanPage() {
 
       <DataKelompok semua={dataKelompok} bolehUbah={boleh(pengguna, "dataKelompok", "ubah")} />
 
-      {/* Hak akses diatur per level di halaman Level pengguna (hanya Administrator, KONSEP 3.1) */}
+      {/* Hak akses diatur per level di Control panel → User Level (KONSEP 5.11b) */}
       {boleh(pengguna, "levelPengguna", "jalankan") && (
         <Link
-          href="/level-pengguna"
+          href="/control-panel/level"
           className="group flex items-center gap-4 rounded-[28px] bg-surface-low p-5 transition-colors hover:bg-surface-mid"
         >
           <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary-container text-on-primary-container transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:-rotate-6 group-hover:scale-110">

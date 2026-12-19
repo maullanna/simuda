@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { LoaderCircle, Trash2 } from "lucide-react";
-import { hapusLevel } from "@/app/(pengurus)/level-pengguna/aksi";
+import { hapusLevel } from "@/app/(pengurus)/control-panel/level/aksi";
 
 // Hapus level yang tidak dipakai. Dua kali klik: pertama minta konfirmasi, kedua menghapus.
 export function TombolHapusLevel({ id, nama, dipakai }: { id: string; nama: string; dipakai: number }) {

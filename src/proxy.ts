@@ -28,6 +28,7 @@ export const config = {
     "/kepengurusan/:path*",
     "/scan/:path*",
     "/akun/:path*",
+    "/control-panel/:path*",
     "/level-pengguna/:path*",
     "/bapak-ibu/:path*",
     "/caberawit/:path*",

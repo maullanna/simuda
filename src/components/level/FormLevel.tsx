@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { Fragment, useState } from "react";
 import { Check, LoaderCircle, Lock, RotateCcw, Save } from "lucide-react";
-import { kembalikanHakAwal, simpanLevel } from "@/app/(pengurus)/level-pengguna/aksi";
+import { kembalikanHakAwal, simpanLevel } from "@/app/(pengurus)/control-panel/level/aksi";
 import { DAFTAR_FITUR, SEMUA_FITUR, URUTAN_AKSI, aksiTersedia, bisaDicentang, labelAksi, type AksiCentang, type Fitur, type HakLevel } from "@/lib/hak-akses";
 
 export type DataLevel = { id: string; kode: string | null; nama: string; keterangan: string | null; aksesPenuh: boolean; hak: HakLevel; jumlahPengurus: number };
@@ -23,11 +23,7 @@ function Centang({ nyala, ubah, label, nonaktif }: { nyala: boolean; ubah: () =>
       onClick={ubah}
       className="mx-auto grid size-10 place-items-center rounded-full transition-colors hover:bg-surface-highest disabled:pointer-events-none"
     >
-      <span
-        className={`grid size-5 place-items-center rounded-md border-2 transition-colors ${
-          nyala ? "border-primary bg-primary text-on-primary" : "border-outline"
-        } ${nonaktif ? "opacity-60" : ""}`}
-      >
+      <span className={`grid size-5 place-items-center rounded-md border-2 transition-colors ${nyala ? "border-primary bg-primary text-on-primary" : "border-outline"} ${nonaktif ? "opacity-60" : ""}`}>
         {nyala && <Check size={14} strokeWidth={3} />}
       </span>
     </button>
@@ -81,7 +77,7 @@ export function FormLevel({ level }: { level?: DataLevel }) {
     try {
       const hasil = await simpanLevel(level?.id ?? null, { nama, keterangan, hak });
       if (!hasil.ok) return setGalat({ ...hasil.galat, umum: hasil.pesan });
-      router.push("/level-pengguna");
+      router.push("/control-panel/level");
     } catch {
       setGalat({ umum: "Gagal menyimpan. Periksa koneksi internet lalu coba lagi." });
     } finally {
@@ -96,7 +92,7 @@ export function FormLevel({ level }: { level?: DataLevel }) {
       const hasil = await kembalikanHakAwal(level.id);
       if (!hasil.ok) return setGalat({ umum: hasil.pesan });
       router.refresh();
-      router.push("/level-pengguna");
+      router.push("/control-panel/level");
     } finally {
       setProses(null);
     }
@@ -183,11 +179,7 @@ export function FormLevel({ level }: { level?: DataLevel }) {
                       </td>
                       {URUTAN_AKSI.map((a) => (
                         <td key={a} className="px-1 py-1 text-center">
-                          {tersedia.includes(a) ? (
-                            <Centang nyala={punya(f, a)} ubah={() => ubahCentang(f, a)} label={`${info.label}: ${labelAksi[a]}`} nonaktif={terkunci} />
-                          ) : (
-                            <span className="text-on-surface-variant/40">–</span>
-                          )}
+                          {tersedia.includes(a) ? <Centang nyala={punya(f, a)} ubah={() => ubahCentang(f, a)} label={`${info.label}: ${labelAksi[a]}`} nonaktif={terkunci} /> : <span className="text-on-surface-variant/40">–</span>}
                         </td>
                       ))}
                     </tr>
@@ -202,8 +194,7 @@ export function FormLevel({ level }: { level?: DataLevel }) {
           <ul className="mt-1 list-disc pl-5">
             {FITUR_KHUSUS.map((f) => (
               <li key={f}>
-                {DAFTAR_FITUR[f].label}:{" "}
-                {"selalu" in DAFTAR_FITUR[f] ? "selalu boleh untuk semua yang bisa masuk" : "khusus Administrator"}
+                {DAFTAR_FITUR[f].label}: {"selalu" in DAFTAR_FITUR[f] ? "selalu boleh untuk semua yang bisa masuk" : "khusus Administrator"}
               </li>
             ))}
             <li>Hapus permanen data: khusus Administrator</li>
@@ -225,7 +216,7 @@ export function FormLevel({ level }: { level?: DataLevel }) {
               Kembalikan ke hak awal
             </md-outlined-button>
           )}
-          <md-text-button href="/level-pengguna">Batal</md-text-button>
+          <md-text-button href="/control-panel/level">Batal</md-text-button>
           <md-filled-button has-icon type="button" disabled={proses !== null} onClick={simpan}>
             {proses === "simpan" ? <LoaderCircle slot="icon" size={18} className="animate-spin" /> : <Save slot="icon" size={18} />}
             {level ? "Simpan level" : "Tambah level"}
