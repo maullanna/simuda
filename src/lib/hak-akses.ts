@@ -56,13 +56,16 @@ export const DAFTAR_FITUR = {
   tindakLanjut: { kelompok: "Musyawarah", label: "Tindak lanjut", awal: ["LTUS", "L", "LTUS", "LTUS", "LTUS", "LU", "LU", "–"] },
   masukan: { kelompok: "Masukan", label: "Masukan peserta", awal: ["LS", "L", "LS", "LS", "L", "–", "–", "–"] },
   pengurus: { kelompok: "Kepengurusan", label: "Data pengurus", awal: ["LTUS", "L", "LTUS", "LTUS", "–", "–", "–", "–"] },
-  akunLogin: { kelompok: "Kepengurusan", label: "Akun login: buat, reset, suspend", awal: ["Ya", "–", "Ya", "Ya", "–", "–", "–", "–"] },
   petugasScan: { kelompok: "Kepengurusan", label: "Petugas scan: tunjuk dan cabut", awal: ["Ya", "–", "Ya", "Ya", "–", "–", "–", "–"] },
   dataKelompok: { kelompok: "Kepengurusan", label: "Data kelompok: desa, daerah, Kipok, Tim PnKB", awal: ["LU", "L", "LU", "LU", "L", "–", "–", "–"] },
   akunSaya: { kelompok: "Kepengurusan", label: "Akun saya: ganti kata sandi", awal: ["Ya", "Ya", "Ya", "Ya", "Ya", "Ya", "Ya", "Ya"], selalu: true },
   riwayat: { kelompok: "Sistem", label: "Riwayat perubahan semua modul", awal: ["L", "L", "L", "L", "–", "–", "–", "–"] },
-  levelPengguna: { kelompok: "Sistem", label: "Level pengguna dan hak akses", awal: ["Ya", "–", "–", "–", "–", "–", "–", "–"], hanyaAdmin: true },
-  pengaturan: { kelompok: "Sistem", label: "Pengaturan (WhatsApp, notifikasi, backup)", awal: ["Ya", "–", "–", "–", "–", "–", "–", "–"], hanyaAdmin: true },
+  // Control panel (KONSEP 5.11b): default mati, tapi bisa dicentang manual untuk level lain
+  // oleh Administrator. Level Administrator (akses penuh) selalu boleh dan terkunci.
+  akunLogin: { kelompok: "Control panel", label: "User Management: akun login pengurus", awal: ["Ya", "–", "–", "–", "–", "–", "–", "–"] },
+  levelPengguna: { kelompok: "Control panel", label: "User Level: kelola jenis level", awal: ["Ya", "–", "–", "–", "–", "–", "–", "–"] },
+  hakAkses: { kelompok: "Control panel", label: "Management Permission: matriks hak akses per fitur", awal: ["Ya", "–", "–", "–", "–", "–", "–", "–"] },
+  backup: { kelompok: "Control panel", label: "Backup database", awal: ["Ya", "–", "–", "–", "–", "–", "–", "–"] },
 } satisfies Record<string, InfoFitur>;
 
 export type Fitur = keyof typeof DAFTAR_FITUR;

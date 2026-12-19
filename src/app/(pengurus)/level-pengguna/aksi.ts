@@ -51,6 +51,8 @@ export async function simpanLevel(id: string | null, isi: { nama: string; ketera
   const lama = await prisma.levelPengguna.findUnique({ where: { id } });
   if (!lama) return { ok: false, pesan: "Level tidak ditemukan." };
   if (lama.aksesPenuh) return { ok: false, pesan: "Level Administrator terkunci dan tidak bisa diubah." };
+  // Pagar otoritas (KONSEP 5.11b): pemegang hak Control panel tidak boleh mengubah levelnya sendiri.
+  if (lama.id === pengguna.levelId) return { ok: false, pesan: "Tidak bisa mengubah level milik sendiri." };
 
   await prisma.$transaction([
     prisma.levelPengguna.update({ where: { id }, data: { nama: cek.data.nama, keterangan: cek.data.keterangan, hak } }),
@@ -75,6 +77,7 @@ export async function kembalikanHakAwal(id: string): Promise<HasilLevel> {
   const lama = await prisma.levelPengguna.findUnique({ where: { id } });
   if (!lama) return { ok: false, pesan: "Level tidak ditemukan." };
   if (lama.aksesPenuh) return { ok: false, pesan: "Level Administrator terkunci." };
+  if (lama.id === pengguna.levelId) return { ok: false, pesan: "Tidak bisa mengubah level milik sendiri." };
   if (!lama.kode || !(KODE_BAWAAN as readonly string[]).includes(lama.kode)) return { ok: false, pesan: "Hanya level bawaan yang punya hak awal." };
 
   const hak = hakAwal(lama.kode as KodeLevel);
@@ -95,6 +98,7 @@ export async function hapusLevel(id: string): Promise<HasilLevel> {
   const lama = await prisma.levelPengguna.findUnique({ where: { id }, include: { _count: { select: { pengurus: true } } } });
   if (!lama) return { ok: false, pesan: "Level tidak ditemukan." };
   if (lama.aksesPenuh || lama.kode === "petugas_scan") return { ok: false, pesan: `Level ${lama.nama} tidak bisa dihapus.` };
+  if (lama.id === pengguna.levelId) return { ok: false, pesan: "Tidak bisa menghapus level milik sendiri." };
   if (lama._count.pengurus > 0) {
     return { ok: false, pesan: `Masih dipakai ${lama._count.pengurus} pengurus. Pindahkan mereka ke level lain dulu.` };
   }
