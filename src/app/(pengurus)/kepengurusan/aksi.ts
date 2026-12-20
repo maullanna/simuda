@@ -34,6 +34,8 @@ async function ambilTarget(id: string, pengguna: PenggunaMasuk) {
 
 function segarkan() {
   revalidatePath("/kepengurusan");
+  // Akun juga dikelola dari Control panel → User Management (KONSEP 5.11b).
+  revalidatePath("/control-panel/pengguna");
 }
 
 // ---------------------------------------------------------------------------
@@ -119,6 +121,49 @@ export async function buatAkun(pengurusId: string, email: string, kataSandi: str
   ]);
   segarkan();
   return { ok: true, pesan: `Akun ${cek.data.email} dibuat.` };
+}
+
+// Dipakai tombol "Tambah akun" di Control panel → User Management: buat pengurus baru sekaligus
+// akun loginnya dalam satu isian (KONSEP 5.11b), supaya pengurus tanpa akun tidak menggantung.
+export async function tambahPengurusDanAkun(form: FormData): Promise<HasilAksi> {
+  const pengguna = await requireRole("akunLogin", "jalankan");
+  const cekP = skemaPengurus.safeParse({
+    nama: form.get("nama") ?? "",
+    jabatan: form.get("jabatan") ?? "",
+    wilayah: form.get("wilayah") ?? "",
+    levelId: form.get("levelId") ?? "",
+  });
+  if (!cekP.success) return { ok: false, pesan: "Periksa lagi isiannya.", galat: galatZod(cekP.error) };
+  const cekA = skemaAkunBaru.safeParse({ email: form.get("email") ?? "", kataSandi: form.get("kataSandi") ?? "" });
+  if (!cekA.success) return { ok: false, pesan: "Periksa lagi isiannya.", galat: galatZod(cekA.error) };
+
+  const data = { ...cekP.data, wilayah: keWilayahPengurusDb(cekP.data.wilayah) };
+  // Level harus ada. Level Administrator hanya boleh diberikan oleh Administrator (KONSEP 3.1).
+  const level = await prisma.levelPengguna.findUnique({ where: { id: data.levelId } });
+  if (!level) return { ok: false, pesan: "Periksa lagi isiannya.", galat: { levelId: "Level tidak ditemukan" } };
+  if (level.aksesPenuh && !pengguna.aksesPenuh) {
+    return { ok: false, pesan: "Hanya Administrator yang bisa memberi level Administrator.", galat: { levelId: "Tidak boleh memilih level ini" } };
+  }
+  if (await prisma.user.findUnique({ where: { email: cekA.data.email }, select: { id: true } })) {
+    return { ok: false, pesan: "Email ini sudah dipakai akun lain.", galat: { email: "Email sudah dipakai" } };
+  }
+
+  // Akun dibuat dulu (cara yang sama dengan pendaftaran Better Auth), lalu pengurusnya ditautkan.
+  const ctx = await auth.$context;
+  const hash = await ctx.password.hash(cekA.data.kataSandi);
+  const user = await ctx.internalAdapter.createUser({ email: cekA.data.email, name: data.nama }, { method: "admin" });
+  await ctx.internalAdapter.linkAccount({ userId: user.id, providerId: "credential", accountId: user.id, password: hash });
+
+  const baru = await prisma.$transaction(async (tx) => {
+    const p = await tx.pengurus.create({ data: { ...data, userId: user.id } });
+    await tx.auditLog.create({ data: { userId: pengguna.userId, tabel: "pengurus", recordId: p.id, aksi: "buat", dataBaru: data } });
+    await tx.auditLog.create({
+      data: { userId: pengguna.userId, tabel: "user", recordId: user.id, aksi: "buat", dataBaru: { email: cekA.data.email, pengurusId: p.id } },
+    });
+    return p;
+  });
+  segarkan();
+  return { ok: true, pesan: `${baru.nama} ditambahkan beserta akun ${cekA.data.email}.` };
 }
 
 export async function resetKataSandi(pengurusId: string, kataSandi: string): Promise<HasilAksi> {

@@ -28,7 +28,8 @@ function PesanGalat({ pesan }: { pesan?: string }) {
 
 // Ditampilkan sekali setelah akun dibuat / kata sandi direset. Kata sandi tidak disimpan
 // dalam bentuk asli di mana pun, jadi ini satu-satunya kesempatan untuk menyalinnya.
-function KataSandiJadi({ judul, email, sandi, tutup }: { judul: string; email: string; sandi: string; tutup: () => void }) {
+// Dipakai juga oleh Control panel → User Management.
+export function KataSandiJadi({ judul, email, sandi, tutup }: { judul: string; email: string; sandi: string; tutup: () => void }) {
   const [tersalin, setTersalin] = useState(false);
   const teks = `Akun SIMUDA\nEmail: ${email}\nKata sandi: ${sandi}\nMasuk di halaman /masuk lalu ganti kata sandi di menu Akun saya.`;
   return (
@@ -43,8 +44,7 @@ function KataSandiJadi({ judul, email, sandi, tutup }: { judul: string; email: s
         <dd className="break-all font-mono font-semibold">{sandi}</dd>
       </dl>
       <p className="rounded-2xl bg-warning-container px-4 py-3 text-sm text-on-warning-container">
-        Kata sandi ini <b>hanya tampil sekarang</b>. Sampaikan lewat chat pribadi, jangan di grup, lalu minta dia
-        menggantinya setelah masuk.
+        Kata sandi ini <b>hanya tampil sekarang</b>. Sampaikan lewat chat pribadi, jangan di grup, lalu minta dia menggantinya setelah masuk.
       </p>
       <div className="flex flex-wrap justify-end gap-2">
         <md-outlined-button
@@ -70,7 +70,8 @@ function KataSandiJadi({ judul, email, sandi, tutup }: { judul: string; email: s
   );
 }
 
-function FormBuatAkun({ akun, tutup }: { akun: InfoAkun; tutup: () => void }) {
+// Dipakai juga oleh Control panel → User Management untuk membuat akun pengurus yang belum punya.
+export function FormBuatAkun({ akun, tutup }: { akun: InfoAkun; tutup: () => void }) {
   const [sandi, setSandi] = useState("");
   const [galat, setGalat] = useState<{ email?: string; kataSandi?: string; umum?: string }>({});
   const [proses, setProses] = useState(false);
@@ -78,7 +79,9 @@ function FormBuatAkun({ akun, tutup }: { akun: InfoAkun; tutup: () => void }) {
 
   async function simpan(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const email = String(new FormData(e.currentTarget).get("email") ?? "").trim().toLowerCase();
+    const email = String(new FormData(e.currentTarget).get("email") ?? "")
+      .trim()
+      .toLowerCase();
     const g: typeof galat = {};
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) g.email = "Format email belum benar";
     if (sandi.length < 8) g.kataSandi = "Kata sandi minimal 8 karakter";
@@ -105,15 +108,7 @@ function FormBuatAkun({ akun, tutup }: { akun: InfoAkun; tutup: () => void }) {
       className="flex flex-col gap-4"
     >
       <PesanGalat pesan={galat.umum} />
-      <md-outlined-text-field
-        name="email"
-        label="Email untuk masuk"
-        type="email"
-        autocomplete="off"
-        error={Boolean(galat.email)}
-        error-text={galat.email}
-        className="w-full"
-      />
+      <md-outlined-text-field name="email" label="Email untuk masuk" type="email" autocomplete="off" error={Boolean(galat.email)} error-text={galat.email} className="w-full" />
       <KolomKataSandi name="kataSandi" label="Kata sandi awal" nilai={sandi} ubah={setSandi} galat={galat.kataSandi} bolehAcak />
       <div className="flex justify-end gap-2">
         <md-text-button type="button" onClick={tutup}>
@@ -128,7 +123,8 @@ function FormBuatAkun({ akun, tutup }: { akun: InfoAkun; tutup: () => void }) {
   );
 }
 
-function FormResetSandi({ akun, email, selesai }: { akun: InfoAkun; email: string; selesai: () => void }) {
+// Dipakai juga oleh Control panel → User Management untuk reset kata sandi per akun.
+export function FormResetSandi({ akun, email, selesai }: { akun: InfoAkun; email: string; selesai: () => void }) {
   const [sandi, setSandi] = useState("");
   const [galat, setGalat] = useState<string>();
   const [proses, setProses] = useState(false);
@@ -163,7 +159,8 @@ function FormResetSandi({ akun, email, selesai }: { akun: InfoAkun; email: strin
   );
 }
 
-function BagianAkses({ akun, selesai }: { akun: InfoAkun; selesai: () => void }) {
+// Dipakai juga oleh Control panel → User Management untuk mencabut/memulihkan akses.
+export function BagianAkses({ akun, selesai }: { akun: InfoAkun; selesai: () => void }) {
   const [yakin, setYakin] = useState(false);
   const [proses, setProses] = useState(false);
   const [galat, setGalat] = useState<string>();
@@ -180,18 +177,10 @@ function BagianAkses({ akun, selesai }: { akun: InfoAkun; selesai: () => void })
     <div className="flex flex-col gap-3">
       <div>
         <h3 className="font-bold">Akses</h3>
-        <p className="text-sm text-on-surface-variant">
-          {akun.aktif
-            ? "Cabut akses untuk pengurus yang sudah tidak menjabat. Datanya tetap tersimpan."
-            : "Akses sedang dicabut: akun ini tidak bisa masuk ke SIMUDA."}
-        </p>
+        <p className="text-sm text-on-surface-variant">{akun.aktif ? "Cabut akses untuk pengurus yang sudah tidak menjabat. Datanya tetap tersimpan." : "Akses sedang dicabut: akun ini tidak bisa masuk ke SIMUDA."}</p>
       </div>
       <PesanGalat pesan={galat} />
-      {akun.aktif && yakin && (
-        <p className="rounded-2xl bg-error-container px-4 py-3 text-sm text-on-error-container">
-          {akun.nama} akan langsung dikeluarkan dari semua perangkat dan tidak bisa masuk lagi sampai aksesnya dipulihkan.
-        </p>
-      )}
+      {akun.aktif && yakin && <p className="rounded-2xl bg-error-container px-4 py-3 text-sm text-on-error-container">{akun.nama} akan langsung dikeluarkan dari semua perangkat dan tidak bisa masuk lagi sampai aksesnya dipulihkan.</p>}
       <div className="flex justify-end gap-2">
         {!akun.aktif ? (
           <md-filled-tonal-button has-icon type="button" disabled={proses} onClick={() => ubah(true)}>
@@ -272,11 +261,7 @@ export function TombolAkun({ akun, bolehKelola, diriSendiri }: { akun: InfoAkun;
           </div>
         ) : (
           <div className="flex flex-col gap-6">
-            {emailSaatDibuka ? (
-              <FormResetSandi akun={akun} email={emailSaatDibuka} selesai={tutup} />
-            ) : (
-              <FormBuatAkun akun={akun} tutup={tutup} />
-            )}
+            {emailSaatDibuka ? <FormResetSandi akun={akun} email={emailSaatDibuka} selesai={tutup} /> : <FormBuatAkun akun={akun} tutup={tutup} />}
             <div className="h-px bg-outline-variant" />
             <BagianAkses akun={akun} selesai={tutup} />
           </div>

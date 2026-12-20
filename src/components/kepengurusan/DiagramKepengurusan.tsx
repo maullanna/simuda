@@ -3,7 +3,7 @@ import { TombolUbahPengurus } from "@/components/kepengurusan/AksiKepengurusan";
 import type { PengurusTampil } from "@/lib/data/pengurus";
 import type { LevelRingkas } from "@/lib/kepengurusan";
 
-export type HakDiagram = { bolehKelola: boolean; bolehAkun: boolean; pengurusIdSaya: string; pilihanLevel: LevelRingkas[] };
+export type HakDiagram = { bolehKelola: boolean; pilihanLevel: LevelRingkas[] };
 type Nada = "pimpinan" | "ketua" | "biasa";
 
 // Tingkat di bagan dari teks jabatan: Kyai/Ketua di atas, semua "Wakil ..." di tengah, sisanya di bawah.
@@ -65,7 +65,8 @@ function Simpul({ p, hak, nada }: { p: PengurusTampil; hak: HakDiagram; nada: Na
         <p className={`text-xs ${nada === "biasa" ? "text-on-surface-variant" : "opacity-80"}`}>{p.jabatan}</p>
       </div>
       <div className="flex max-w-full justify-center">
-        <TombolAkun akun={p} bolehKelola={hak.bolehAkun} diriSendiri={p.id === hak.pengurusIdSaya} />
+        {/* Hanya penanda status akun; kelola akun ada di Control panel → User Management. */}
+        <TombolAkun akun={p} bolehKelola={false} diriSendiri={false} />
       </div>
     </div>
   );
@@ -104,15 +105,7 @@ function Pohon({ baris, hak, pimpinan, atas }: { baris: PengurusTampil[][]; hak:
 }
 
 // Bagan kepengurusan: pimpinan di puncak, lalu bercabang ke kelompok Bendlay 2 dan Bendlay 4.
-export function DiagramKepengurusan({
-  pimpinan,
-  kelompok,
-  hak,
-}: {
-  pimpinan: PengurusTampil[];
-  kelompok: { wilayah: string; pengurus: PengurusTampil[] }[];
-  hak: HakDiagram;
-}) {
+export function DiagramKepengurusan({ pimpinan, kelompok, hak }: { pimpinan: PengurusTampil[]; kelompok: { wilayah: string; pengurus: PengurusTampil[] }[]; hak: HakDiagram }) {
   const barisPimpinan = susunBaris(pimpinan);
   return (
     <section className="muncul flex flex-col gap-3 rounded-[28px] bg-surface-low p-4 sm:p-6">

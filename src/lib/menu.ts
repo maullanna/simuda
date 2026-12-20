@@ -38,7 +38,7 @@ export const kelompokMenu: { judul: string; item: ItemMenu[] }[] = [
     // KONSEP 5.11b: area kendali sistem. Default hanya Administrator; level lain bisa diberi manual.
     judul: "Control panel",
     item: [
-      { label: "User Management", href: "/control-panel/pengguna", ikon: UserCog, fitur: "akunLogin", segera: true },
+      { label: "User Management", href: "/control-panel/pengguna", ikon: UserCog, fitur: "akunLogin" },
       { label: "User Level", href: "/control-panel/level", ikon: ShieldCheck, fitur: "levelPengguna" },
       { label: "Management Permission", href: "/control-panel/hak-akses", ikon: KeyRound, fitur: "hakAkses", segera: true },
       { label: "Backup", href: "/control-panel/backup", ikon: DatabaseBackup, fitur: "backup", segera: true },

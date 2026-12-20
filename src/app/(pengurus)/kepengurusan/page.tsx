@@ -27,11 +27,10 @@ function KartuPengurus({ p, hak }: { p: PengurusTampil; hak: Hak }) {
       <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
         <p className="max-w-full truncate font-bold">{p.nama}</p>
         <p className="text-xs text-on-surface-variant">{p.jabatan}</p>
-        <TombolAkun akun={p} bolehKelola={hak.bolehAkun} diriSendiri={p.id === hak.pengurusIdSaya} />
+        {/* Hanya penanda status akun; kelola akun ada di Control panel → User Management. */}
+        <TombolAkun akun={p} bolehKelola={false} diriSendiri={false} />
       </div>
-      <span className="shrink-0 rounded-lg bg-secondary-container px-2 py-1 text-[11px] font-bold text-on-secondary-container">
-        {p.level.nama}
-      </span>
+      <span className="shrink-0 rounded-lg bg-secondary-container px-2 py-1 text-[11px] font-bold text-on-secondary-container">{p.level.nama}</span>
       {hak.bolehKelola && <TombolUbahPengurus pengurus={p} pilihanLevel={hak.pilihanLevel} />}
     </li>
   );
@@ -41,16 +40,9 @@ function KartuPengurus({ p, hak }: { p: PengurusTampil; hak: Hak }) {
 // Dibuka oleh Kyai (lihat), Wakil dan Ketua (kelola), serta Administrator.
 export default async function KepengurusanPage() {
   const pengguna = await requireRole("pengurus", "lihat");
-  const [semua, semuaPeserta, dataKelompok, semuaLevel] = await Promise.all([
-    ambilSemuaPengurus(),
-    ambilSemuaPeserta(),
-    ambilSemuaDataKelompok(),
-    ambilSemuaLevel(),
-  ]);
+  const [semua, semuaPeserta, dataKelompok, semuaLevel] = await Promise.all([ambilSemuaPengurus(), ambilSemuaPeserta(), ambilSemuaDataKelompok(), ambilSemuaLevel()]);
   const hak: Hak = {
     bolehKelola: boleh(pengguna, "pengurus", "ubah"),
-    bolehAkun: boleh(pengguna, "akunLogin", "jalankan"),
-    pengurusIdSaya: pengguna.pengurusId,
     // Level Administrator hanya bisa dipilih Administrator. Petugas scan diatur di bagiannya sendiri.
     pilihanLevel: semuaLevel.filter((l) => (pengguna.aksesPenuh || !l.aksesPenuh) && l.kode !== "petugas_scan"),
   };
@@ -61,9 +53,7 @@ export default async function KepengurusanPage() {
   const pimpinan = daftarPengurus.filter((p) => p.wilayah === "Pimpinan");
   const perWilayah = ["Bendlay 2", "Bendlay 4"].map((w) => ({ wilayah: w, pengurus: daftarPengurus.filter((p) => p.wilayah === w) }));
   // Petugas yang dicabut tidak ditampilkan; mereka bisa dipilih lagi lewat "Tambah petugas".
-  const petugas = semua
-    .filter((p) => p.aktif && p.pesertaId)
-    .map((p) => ({ id: p.id, pesertaId: p.pesertaId!, nama: p.nama, email: p.email, aktif: p.aktif }));
+  const petugas = semua.filter((p) => p.aktif && p.pesertaId).map((p) => ({ id: p.id, pesertaId: p.pesertaId!, nama: p.nama, email: p.email, aktif: p.aktif }));
   const calonPetugas = semuaPeserta
     .filter((p) => p.status === "aktif")
     .sort((a, b) => a.nama.localeCompare(b.nama, "id"))
@@ -75,9 +65,7 @@ export default async function KepengurusanPage() {
         <div>
           {/* Judul sudah tampil di navbar; h1 tetap ada untuk pembaca layar */}
           <h1 className="sr-only">Kepengurusan</h1>
-          <p className="text-on-surface-variant">
-            {daftarPengurus.length} pengurus · penanggung jawab: Ketua Muda/i. Level tiap pengurus menentukan apa yang boleh dibuka.
-          </p>
+          <p className="text-on-surface-variant">{daftarPengurus.length} pengurus · penanggung jawab: Ketua Muda/i. Level tiap pengurus menentukan apa yang boleh dibuka.</p>
         </div>
         {hak.bolehKelola && <TombolTambahPengurus pilihanLevel={hak.pilihanLevel} />}
       </header>
@@ -105,10 +93,7 @@ export default async function KepengurusanPage() {
 
       {/* Hak akses diatur per level di Control panel → User Level (KONSEP 5.11b) */}
       {boleh(pengguna, "levelPengguna", "jalankan") && (
-        <Link
-          href="/control-panel/level"
-          className="group flex items-center gap-4 rounded-[28px] bg-surface-low p-5 transition-colors hover:bg-surface-mid"
-        >
+        <Link href="/control-panel/level" className="group flex items-center gap-4 rounded-[28px] bg-surface-low p-5 transition-colors hover:bg-surface-mid">
           <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary-container text-on-primary-container transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:-rotate-6 group-hover:scale-110">
             <ShieldCheck size={22} />
           </div>

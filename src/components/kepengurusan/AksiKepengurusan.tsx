@@ -8,7 +8,8 @@ import { PilihanSegmen } from "@/components/PilihanSegmen";
 import { periksaPengurus, type GalatPengurus, type LevelRingkas, type Pengurus } from "@/lib/kepengurusan";
 
 // Form tambah/ubah pengurus. Yang boleh diatur level-nya (KONSEP 3.1); server memeriksa ulang.
-function FormPengurus({ pengurus, pilihanLevel, selesai }: { pengurus?: Pengurus; pilihanLevel: LevelRingkas[]; selesai: () => void }) {
+// Dipakai juga oleh Control panel → User Management untuk mengubah data pengurus.
+export function FormPengurus({ pengurus, pilihanLevel, selesai }: { pengurus?: Pengurus; pilihanLevel: LevelRingkas[]; selesai: () => void }) {
   const [galat, setGalat] = useState<GalatPengurus>({});
   const [pesanUmum, setPesanUmum] = useState<string>();
   const [proses, setProses] = useState(false);
